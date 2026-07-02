@@ -1,0 +1,1788 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="KPSS ve TYT sınavları için öğrenci koçluk yönetim sistemi. Ders ve konu takibi, haftalık program planlama, ilerleme analizi.">
+  <title>Koçluk Yönetim Sistemi | KPSS & TYT</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <!-- Toast Notifications -->
+  <div class="toast-container" id="toast-container"></div>
+
+  <!-- Mobile Menu Button -->
+  <button class="mobile-menu-btn" id="mobile-menu-btn">☰</button>
+  <div class="mobile-overlay" id="mobile-overlay"></div>
+
+  <!-- ===== UNIFIED LOGIN PORTAL ===== -->
+  <div class="login-portal-container" id="login-portal">
+    <div class="login-card" style="box-shadow: 0 10px 40px rgba(15,23,42,0.06); border: 1px solid var(--border-color); border-radius: 24px; padding: 36px; background: var(--bg-card); max-width: 440px; width: 100%; box-sizing: border-box;">
+      
+      <!-- Login Tabs -->
+      <div class="login-tabs" style="display:flex; border-bottom:1px solid var(--border-color); margin-bottom: 24px;">
+        <button id="login-tab-student" onclick="switchLoginTab('student')" class="active" style="flex:1; padding: 12px; border:none; background:none; font-weight:700; font-size:0.9rem; cursor:pointer; color:var(--text-primary); border-bottom: 2px solid var(--accent-color); transition: all 0.2s; outline: none;">🎓 Öğrenci Girişi</button>
+        <button id="login-tab-coach" onclick="switchLoginTab('coach')" style="flex:1; padding: 12px; border:none; background:none; font-weight:600; font-size:0.9rem; cursor:pointer; color:var(--text-muted); border-bottom: 2px solid transparent; transition: all 0.2s; outline: none;">💼 Koç Girişi</button>
+      </div>
+
+      <!-- STUDENT LOGIN FORM -->
+      <div id="login-form-student" style="display: flex; flex-direction: column; align-items: center; width: 100%;">
+        <div style="width: 56px; height: 56px; background: #ff9800; border-radius: 16px; display: flex; align-items: center; justify-content: center; margin-bottom: 16px;">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="white" width="28px" height="28px">
+            <path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zm3.1-9H8.9V6c0-1.71 1.39-3.1 3.1-3.1 1.71 0 3.1 1.39 3.1 3.1v2z"/>
+          </svg>
+        </div>
+        <h2 style="font-size: 1.4rem; font-weight: 800; color: var(--text-primary); text-align: center; margin: 0 0 8px 0; letter-spacing: -0.5px;">Öğrenci Giriş Portalı</h2>
+        <p style="color: var(--text-muted); font-size: 0.8rem; text-align: center; margin: 0 0 24px 0; line-height: 1.5; font-weight: 500;">Ödevlerinizi görmek, konuları işaretlemek ve koçunuzla haberleşmek için giriş yapın.</p>
+        
+        <div style="display:flex; flex-direction:column; gap: 16px; width: 100%; text-align: left;">
+          <div class="form-group" style="display: flex; flex-direction: column; gap: 6px; width: 100%;">
+            <label for="student-select-input" style="font-size: 0.72rem; font-weight: 800; color: var(--text-primary); text-transform: uppercase; letter-spacing: 0.8px;">İSMİNİZ</label>
+            <div style="position: relative; width: 100%;">
+              <select id="student-select-input" style="width:100%; padding:12px 14px; background:var(--bg-primary); border:1px solid var(--border-color); color:var(--text-primary); border-radius:12px; font-size:var(--font-sm); outline:none; cursor: pointer; appearance: none;">
+                <option value="">-- Adınızı Seçin --</option>
+              </select>
+              <span style="position: absolute; right: 14px; top: 50%; transform: translateY(-50%); pointer-events: none; color: var(--text-muted); font-size: 0.8rem;">▼</span>
+            </div>
+          </div>
+          
+          <div class="form-group" style="display: flex; flex-direction: column; gap: 6px; width: 100%;">
+            <label for="student-password-input" style="font-size: 0.72rem; font-weight: 800; color: var(--text-primary); text-transform: uppercase; letter-spacing: 0.8px;">GİRİŞ ŞİFRENİZ</label>
+            <input type="password" id="student-password-input" placeholder="Şifrenizi girin (Varsayılan: 1234)" style="width:100%; padding:12px 14px; background:var(--bg-primary); border:1px solid var(--border-color); color:var(--text-primary); border-radius:12px; font-size:var(--font-sm); outline:none;">
+          </div>
+  
+          <button class="btn btn-primary" onclick="submitStudentLogin()" style="width:100%; margin-top: 8px; font-weight:700; padding:13px; font-size:0.92rem; display:flex; align-items:center; justify-content:center; gap:8px; border-radius:12px; background: #475569; color: #ffffff; border: none; cursor: pointer; transition: all 0.2s;">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor" width="18px" height="18px">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z" />
+            </svg>
+            Öğrenci Paneline Giriş Yap
+          </button>
+        </div>
+  
+        <hr style="width: 100%; border: 0; border-top: 1px solid var(--border-color); margin: 24px 0 16px 0;">
+        <p style="font-size: 0.78rem; color: var(--text-muted); line-height: 1.5; text-align: center; margin: 0; font-weight: 500;">
+          * Giriş şifrenizi öğrenmek veya değiştirmek için koçunuzdan destek alabilirsiniz. Koçunuz şifrenizi kendi ekranında güncelleyebilir.
+        </p>
+      </div>
+
+      <!-- COACH LOGIN FORM -->
+      <div id="login-form-coach" class="hidden" style="display: flex; flex-direction: column; align-items: center; width: 100%;">
+        <div style="width: 56px; height: 56px; background: #0ea5e9; border-radius: 16px; display: flex; align-items: center; justify-content: center; margin-bottom: 16px;">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="white" width="28px" height="28px">
+            <path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zm3.1-9H8.9V6c0-1.71 1.39-3.1 3.1-3.1 1.71 0 3.1 1.39 3.1 3.1v2z"/>
+          </svg>
+        </div>
+        <h2 style="font-size: 1.4rem; font-weight: 800; color: var(--text-primary); text-align: center; margin: 0 0 8px 0; letter-spacing: -0.5px;">Koç Giriş Portalı</h2>
+        <p style="color: var(--text-muted); font-size: 0.8rem; text-align: center; margin: 0 0 24px 0; line-height: 1.5; font-weight: 500;">Öğrencilerinizi yönetmek ve gelişim analizlerini takip etmek için giriş yapın.</p>
+        
+        <div style="display:flex; flex-direction:column; gap: 16px; width: 100%; text-align: left;">
+          <div class="form-group" style="display: flex; flex-direction: column; gap: 6px; width: 100%;">
+            <label for="coach-password-input" style="font-size: 0.72rem; font-weight: 800; color: var(--text-primary); text-transform: uppercase; letter-spacing: 0.8px;">GİRİŞ ŞİFRENİZ</label>
+            <input type="password" id="coach-password-input" placeholder="Koç şifrenizi girin (Varsayılan: koc123)" style="width:100%; padding:12px 14px; background:var(--bg-primary); border:1px solid var(--border-color); color:var(--text-primary); border-radius:12px; font-size:var(--font-sm); outline:none;">
+          </div>
+  
+          <button class="btn btn-primary" onclick="submitCoachLogin()" style="width:100%; margin-top: 8px; font-weight:700; padding:13px; font-size:0.92rem; display:flex; align-items:center; justify-content:center; gap:8px; border-radius:12px; background: #475569; color: #ffffff; border: none; cursor: pointer; transition: all 0.2s;">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor" width="18px" height="18px">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z" />
+            </svg>
+            Koç Paneline Giriş Yap
+          </button>
+        </div>
+  
+        <hr style="width: 100%; border: 0; border-top: 1px solid var(--border-color); margin: 24px 0 16px 0;">
+        <p style="font-size: 0.78rem; color: var(--text-muted); line-height: 1.5; text-align: center; margin: 0; font-weight: 500;">
+          * Koç girişi şifresi sistem yöneticiniz tarafından sağlanır. Varsayılan şifre: <code>koc123</code>.
+        </p>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="app-container">
+
+    <!-- Dummy hidden elements to prevent app.js null reference errors -->
+    <div id="sidebar" class="hidden"></div>
+
+    <!-- ========== TOP HEADER & NAVIGATION ========== -->
+    <header class="app-header">
+      <div class="header-top-row">
+        <div class="logo-area">
+          <div class="logo-icon">📖</div>
+          <div class="logo-text">
+            <h2>KPSS Koçluk & Öğrenci Takip</h2>
+            <span>HAFTALIK DERS PROGRAMI & GELİŞİM REHBERİ</span>
+          </div>
+        </div>
+
+        <!-- Segmented Role Selector in Middle -->
+        <div class="role-segmented-selector" id="role-segmented-selector">
+          <button id="selector-role-coach" onclick="quickSwitchRole('coach')" class="selector-btn active">
+            <span class="btn-icon">💼</span>
+            <span>KOÇ EKRANI</span>
+          </button>
+          <button id="selector-role-student" onclick="quickSwitchRole('student')" class="selector-btn">
+            <span class="btn-icon">🎓</span>
+            <span id="selector-student-text">ÖĞRENCİ GİRİŞİ</span>
+          </button>
+        </div>
+
+        <div class="header-meta-area">
+          <div class="motivation-quote" id="header-motivation-quote">"Düzenli çalışma, zekayı geride bırakır."</div>
+          <div class="status-badge">
+            <span class="status-dot"></span>
+            <span>Sistem Aktif</span>
+          </div>
+          <!-- Notifications Area -->
+          <div class="notifications-container" id="coach-notifications-container" style="position: relative; margin-right: 12px; display: none;">
+            <button class="notification-trigger-btn" onclick="toggleCoachNotificationsDropdown()" style="background: none; border: none; cursor: pointer; position: relative; padding: 6px; font-size: 1.25rem; outline: none; display: flex; align-items: center; justify-content: center;">
+              🔔
+              <span class="notification-badge" id="coach-notification-badge" style="position: absolute; top: 0; right: 0; background: #ef4444; color: #fff; font-size: 10px; font-weight: 700; border-radius: 50%; min-width: 16px; height: 16px; display: none; align-items: center; justify-content: center; border: 2px solid var(--bg-card); animation: notificationPulse 1.5s infinite;">0</span>
+            </button>
+            
+            <!-- Notifications Dropdown -->
+            <div class="notification-dropdown hidden" id="coach-notification-dropdown" style="position: absolute; top: 100%; right: 0; width: 320px; background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 12px; box-shadow: 0 10px 25px rgba(0,0,0,0.15); z-index: 1000; margin-top: 10px; display: flex; flex-direction: column; overflow: hidden;">
+              <div style="padding: 12px 16px; border-bottom: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center; background: rgba(0,0,0,0.02);">
+                <strong style="font-size: var(--font-sm); color: var(--text-primary);">Bildirimler</strong>
+                <button onclick="markAllNotificationsAsRead()" style="background: none; border: none; font-size: 10px; color: var(--accent-color); font-weight: 600; cursor: pointer;">Tümünü Okundu Say</button>
+              </div>
+              <div class="notification-list" id="coach-notification-list" style="max-height: 280px; overflow-y: auto; display: flex; flex-direction: column;">
+                <!-- Notifications load dynamically -->
+              </div>
+            </div>
+          </div>
+
+          <!-- User Profile Info -->
+          <div id="user-profile-info" class="user-profile-compact">
+            <div id="user-avatar" style="width:32px; height:32px; border-radius:50%; background:var(--accent-color); color:#fff; display:flex; align-items:center; justify-content:center; font-weight:bold; font-size:var(--font-xs); margin-right:4px;">K</div>
+            <div style="display:flex; flex-direction:column; align-items:flex-start; line-height:1.2;">
+              <span id="user-profile-name" style="font-weight:700; font-size:var(--font-sm); color:var(--text-primary); white-space:nowrap;">Koç</span>
+              <span id="user-profile-role" style="font-size:9px; color:var(--text-muted);">Sistem Yöneticisi</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <div class="header-nav-row">
+        <nav class="horizontal-nav" id="coach-nav-group">
+          <a class="nav-item active" data-section="dashboard">
+            <span class="nav-icon">📊</span>
+            <span>Genel Bakış</span>
+          </a>
+          <a class="nav-item" data-section="students">
+            <span class="nav-icon">👥</span>
+            <span>Öğrencilerim</span>
+            <span class="nav-badge" id="student-count-badge">0</span>
+          </a>
+          <a class="nav-item" data-section="weekly">
+            <span class="nav-icon">📅</span>
+            <span>Haftalık Programlar</span>
+          </a>
+          <a class="nav-item" data-section="subjects">
+            <span class="nav-icon">📚</span>
+            <span>Müfredat Konu Takibi</span>
+          </a>
+          <a class="nav-item" data-section="coach-exams">
+            <span class="nav-icon">📈</span>
+            <span>Deneme Net Takibi</span>
+          </a>
+          <a class="nav-item" data-section="progress">
+            <span class="nav-icon">📊</span>
+            <span>Gelişim Analitiği</span>
+          </a>
+          <a class="nav-item" data-section="coach-sessions">
+            <span class="nav-icon">📅</span>
+            <span>Seans Planlayıcı</span>
+          </a>
+          <a class="nav-item" data-section="youtube-archive">
+            <span class="nav-icon">💡</span>
+            <span>KPSS Kaynak & Soru Dağılımları</span>
+          </a>
+        </nav>
+        
+        <nav class="horizontal-nav hidden" id="student-nav-group">
+          <a class="nav-item" data-section="student-dashboard">
+            <span class="nav-icon">📊</span>
+            <span>Genel Durum</span>
+          </a>
+          <a class="nav-item" data-section="student-weekly">
+            <span class="nav-icon">📅</span>
+            <span>Çalışma Planım</span>
+          </a>
+          <a class="nav-item" data-section="student-subjects">
+            <span class="nav-icon">📚</span>
+            <span>Dersler & Konular</span>
+          </a>
+          <a class="nav-item" data-section="student-logs">
+            <span class="nav-icon">📝</span>
+            <span>Soru & Çalışma Logu</span>
+          </a>
+          <a class="nav-item" data-section="student-exams">
+            <span class="nav-icon">🎯</span>
+            <span>Deneme Sınavlarım</span>
+          </a>
+          <a class="nav-item" data-section="student-youtube">
+            <span class="nav-icon">🎥</span>
+            <span>Video Kitaplığı</span>
+          </a>
+          <a class="nav-item" data-section="student-sessions">
+            <span class="nav-icon">📅</span>
+            <span>Görüşme Seanslarım</span>
+          </a>
+          <a class="nav-item" data-section="student-chat">
+            <span class="nav-icon">💬</span>
+            <span>Koçumla Sohbet</span>
+          </a>
+        </nav>
+
+        <div class="header-action-buttons" style="display:flex; align-items:center; gap:8px;">
+          <!-- Appearance settings button & popover -->
+          <div style="position:relative; display:inline-block;">
+            <button class="btn btn-secondary btn-sm" id="appearance-settings-btn" onclick="toggleAppearancePopover(event)" style="font-weight:700;">🎨 Görünüm</button>
+            <div id="appearance-popover" class="hidden" style="position:absolute; top:40px; right:0; background:var(--bg-card); border:1px solid var(--border-color); border-radius:var(--radius-md); padding:16px; width:220px; box-shadow:var(--shadow-lg); z-index:1000; display:flex; flex-direction:column; gap:12px; text-align:left;">
+              <div>
+                <label style="font-size:0.75rem; font-weight:700; color:var(--text-secondary); display:block; margin-bottom:6px;">RENK TEMASI</label>
+                <select id="appearance-theme-select" onchange="changeAppTheme(this.value)" style="width:100%; padding:6px; background:var(--bg-primary); border:1px solid var(--border-color); color:var(--text-primary); border-radius:var(--radius-sm); font-size:var(--font-sm); cursor:pointer;">
+                  <option value="natural">Zeytin & Toprak (Doğal)</option>
+                  <option value="blue">Derin Deniz (Mavi)</option>
+                  <option value="dark">Gece Yarısı (Koyu)</option>
+                  <option value="purple">Sakin Lavanta (Mor)</option>
+                  <option value="yellow">Günbatımı & Bal (Sarı)</option>
+                </select>
+              </div>
+              <div>
+                <label style="font-size:0.75rem; font-weight:700; color:var(--text-secondary); display:block; margin-bottom:6px;">ARAYÜZ YOĞUNLUĞU</label>
+                <select id="appearance-density-select" onchange="changeAppDensity(this.value)" style="width:100%; padding:6px; background:var(--bg-primary); border:1px solid var(--border-color); color:var(--text-primary); border-radius:var(--radius-sm); font-size:var(--font-sm); cursor:pointer;">
+                  <option value="standard">Standart</option>
+                  <option value="compact">Kompakt (Sıkışık)</option>
+                  <option value="spacious">Geniş (Rahat)</option>
+                </select>
+              </div>
+            </div>
+          </div>
+          <button class="btn btn-secondary btn-sm" id="logout-btn">🚪 Çıkış</button>
+          <button class="btn btn-secondary btn-sm" id="export-btn" title="Verileri JSON dışa aktar">Dışa Aktar</button>
+          <div class="file-input-wrapper">
+            <button class="btn btn-secondary btn-sm" id="import-btn-label">İçe Aktar</button>
+            <input type="file" id="import-btn" accept=".json">
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- ========== MAIN CONTENT ========== -->
+    <main class="main-content">
+
+      <!-- ===== STUDENT GLOBAL HEADER & STATS (Visible only in Student Mode) ===== -->
+      <div id="student-global-header-block" class="hidden" style="margin-bottom: 24px;">
+        <!-- Profile Header Card -->
+        <div class="student-profile-header-card" style="display:flex; justify-content:space-between; align-items:center; background:#334155; color:#fff; padding:16px 24px; border-radius:12px; margin-bottom:24px; flex-wrap:wrap; gap:16px; box-shadow: 0 4px 15px rgba(0,0,0,0.05);">
+          <div style="display:flex; align-items:center; gap:16px; flex-wrap:wrap;">
+            <div id="stud-dash-avatar" style="width:48px; height:48px; border-radius:50%; background:#0d9488; color:#fff; display:flex; align-items:center; justify-content:center; font-weight:bold; font-size:1.3rem; border:2px solid #fff; box-shadow:0 2px 8px rgba(0,0,0,0.15);">K</div>
+            <div>
+              <h2 style="font-size:1.25rem; font-weight:700; margin:0; display:flex; align-items:center; gap:8px; color: #fff; line-height:1.2;">
+                <span id="stud-dash-name">Öğrenci Adı</span>
+                <span class="badge" style="background:#0d9488; color:#fff; font-size:0.65rem; padding:2px 8px; font-weight:700;">ÖĞRENCİ PORTALI</span>
+              </h2>
+              <p id="stud-dash-email" style="font-size:0.78rem; color:#cbd5e1; margin:4px 0 0 0; font-weight:500;">öğrenci@domain.com</p>
+            </div>
+          </div>
+          <div style="display:flex; align-items:center; gap:20px; flex-wrap:wrap;">
+            <div style="text-align:right;">
+              <span style="font-size:0.65rem; color:#cbd5e1; display:block; text-transform:uppercase; letter-spacing:0.8px; font-weight:700; margin-bottom:2px;">KPSS HEDEFİ</span>
+              <strong id="stud-dash-target-score" style="font-size:1.15rem; color:#fbbf24; font-weight:800;">0 Puan</strong>
+            </div>
+            <button class="btn btn-secondary btn-sm" onclick="logout()" style="background:rgba(255,255,255,0.1); border:1px solid rgba(255,255,255,0.18); color:#fff; font-weight:700; border-radius:var(--radius-sm); transition:all 0.2s;">🚪 Çıkış Yap</button>
+          </div>
+        </div>
+
+        <!-- Student Bento Stats Grid -->
+        <div class="stats-grid">
+          <!-- Card 1: HAFTALIK SORU ÇÖZÜMÜ -->
+          <div class="stat-card purple" style="border:1px solid var(--border-color); background:var(--bg-card); display:flex; flex-direction:column; justify-content:space-between; min-height:130px;">
+            <div>
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+                <span style="font-size:0.7rem; font-weight:800; color:var(--text-secondary); text-transform:uppercase; letter-spacing:0.8px;">HAFTALIK SORU ÇÖZÜMÜ</span>
+                <span style="font-size:1rem; color:var(--text-accent); background:rgba(var(--accent-rgb), 0.1); width:24px; height:24px; border-radius:6px; display:flex; align-items:center; justify-content:center;">📊</span>
+              </div>
+              <div class="stat-value" id="stud-bento-weekly-questions" style="font-size:1.7rem; font-weight:800; color:var(--text-primary); margin-bottom:8px;">0 / 0 Soru</div>
+            </div>
+            <div>
+              <div class="progress-bar" style="width:100%; height:6px; margin-bottom:6px; background:rgba(0,0,0,0.06); border-radius:3px;">
+                <div class="progress-fill" id="stud-bento-weekly-questions-bar" style="width:0%; background:#10b981; border-radius:3px;"></div>
+              </div>
+              <div class="stat-label" id="stud-bento-weekly-questions-subtext" style="font-size:0.68rem; color:var(--text-muted); font-weight:500;">Hedef belirlenmedi.</div>
+            </div>
+          </div>
+
+          <!-- Card 2: MÜFREDAT İLERLEMESİ -->
+          <div class="stat-card green" style="border:1px solid var(--border-color); background:var(--bg-card); display:flex; flex-direction:column; justify-content:space-between; min-height:130px;">
+            <div>
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+                <span style="font-size:0.7rem; font-weight:800; color:var(--text-secondary); text-transform:uppercase; letter-spacing:0.8px;">MÜFREDAT İLERLEMESİ</span>
+                <span style="font-size:1rem; color:#10b981; background:rgba(16,185,129,0.1); width:24px; height:24px; border-radius:6px; display:flex; align-items:center; justify-content:center;">📚</span>
+              </div>
+              <div class="stat-value" id="stud-bento-progress" style="font-size:1.7rem; font-weight:800; color:var(--text-primary); margin-bottom:8px;">0 / 0 Konu</div>
+            </div>
+            <div>
+              <div class="progress-bar" style="width:100%; height:6px; margin-bottom:6px; background:rgba(0,0,0,0.06); border-radius:3px;">
+                <div class="progress-fill" id="stud-bento-progress-bar" style="width:0%; background:#10b981; border-radius:3px;"></div>
+              </div>
+              <div class="stat-label" id="stud-bento-progress-subtext" style="font-size:0.68rem; color:var(--text-muted); font-weight:500;">%0 Tamamlandı</div>
+            </div>
+          </div>
+
+          <!-- Card 3: SON DENEME TOPLAM NET -->
+          <div class="stat-card blue" style="border:1px solid var(--border-color); background:var(--bg-card); display:flex; flex-direction:column; justify-content:space-between; min-height:130px; padding-bottom:12px;">
+            <div>
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+                <span style="font-size:0.7rem; font-weight:800; color:var(--text-secondary); text-transform:uppercase; letter-spacing:0.8px;">SON DENEME TOPLAM NET</span>
+                <span style="font-size:1rem; color:#3b82f6; background:rgba(59,130,246,0.1); width:24px; height:24px; border-radius:6px; display:flex; align-items:center; justify-content:center;">📝</span>
+              </div>
+              <div class="stat-value" id="stud-bento-last-net" style="font-size:1.7rem; font-weight:800; color:var(--text-primary); margin-bottom:6px;">0.00 Net</div>
+            </div>
+            <div class="stat-label" id="stud-bento-last-net-title" style="font-size:0.68rem; color:var(--text-muted); font-weight:500; text-overflow:ellipsis; overflow:hidden; white-space:nowrap; margin:0;">Kayıtlı deneme bulunmuyor.</div>
+          </div>
+
+          <!-- Card 4: GELECEK SINAV HEDEFİ -->
+          <div class="stat-card orange" style="border:1px solid var(--border-color); background:var(--bg-card); display:flex; flex-direction:column; justify-content:space-between; min-height:130px; padding-bottom:12px;">
+            <div>
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+                <span style="font-size:0.7rem; font-weight:800; color:var(--text-secondary); text-transform:uppercase; letter-spacing:0.8px;">GELECEK SINAV HEDEFİ</span>
+                <span style="font-size:1rem; color:#f59e0b; background:rgba(245,158,11,0.1); width:24px; height:24px; border-radius:6px; display:flex; align-items:center; justify-content:center;">✨</span>
+              </div>
+              <div class="stat-value" id="stud-bento-predicted-net" style="font-size:1.7rem; font-weight:800; color:var(--text-primary); margin-bottom:6px;">0.00 Net</div>
+            </div>
+            <div class="stat-label" id="stud-bento-predicted-change" style="font-size:0.68rem; color:var(--text-muted); font-weight:600; margin:0;">Tahmin hesaplanıyor...</div>
+          </div>
+        </div>
+
+        <!-- Student Tab Selector Bar -->
+        <div class="student-tabs-row" style="display:flex; gap:8px; margin-top:24px; margin-bottom:16px; border-bottom:1px solid var(--border-color); padding-bottom:8px; flex-wrap:wrap;">
+          <button class="tab-btn active" data-tab="student-weekly" onclick="switchStudentTab('student-weekly')">
+            <span class="tab-icon">📅</span> Haftalık Programım
+          </button>
+          <button class="tab-btn" data-tab="student-subjects" onclick="switchStudentTab('student-subjects')">
+            <span class="tab-icon">📚</span> Müfredat Konu Takibim
+          </button>
+          <button class="tab-btn" data-tab="student-exams" onclick="switchStudentTab('student-exams')">
+            <span class="tab-icon">📊</span> Deneme Geçmişim
+          </button>
+          <button class="tab-btn" data-tab="student-chat" onclick="switchStudentTab('student-chat')">
+            <span class="tab-icon">💬</span> Koçumla Sohbet
+          </button>
+          <button class="tab-btn" data-tab="student-logs" onclick="switchStudentTab('student-logs')">
+            <span class="tab-icon">📝</span> Soru & Çalışma Logu
+          </button>
+          <button class="tab-btn" data-tab="student-youtube" onclick="switchStudentTab('student-youtube')">
+            <span class="tab-icon">🎥</span> Video Kitaplığı
+          </button>
+        </div>
+      </div>
+
+      <!-- ===== DASHBOARD SECTION ===== -->
+      <section id="dashboard-section" class="section active">
+        <div class="section-header">
+          <div>
+            <h1>📊 Dashboard</h1>
+            <p>Koçluk sisteminize genel bakış</p>
+          </div>
+        </div>
+
+        <!-- Stats Grid -->
+        <div class="stats-grid">
+          <div class="stat-card purple">
+            <div class="stat-icon">👨‍🎓</div>
+            <div class="stat-value" id="stat-total-students">0</div>
+            <div class="stat-label">Toplam Öğrenci</div>
+          </div>
+          <div class="stat-card blue">
+            <div class="stat-icon">📚</div>
+            <div class="stat-value" id="stat-total-topics">0</div>
+            <div class="stat-label">Toplam Konu</div>
+          </div>
+          <div class="stat-card green">
+            <div class="stat-icon">✅</div>
+            <div class="stat-value" id="stat-completed-topics">0</div>
+            <div class="stat-label">Tamamlanan Konu</div>
+          </div>
+          <div class="stat-card pink">
+            <div class="stat-icon">📅</div>
+            <div class="stat-value" id="stat-total-weeks">0</div>
+            <div class="stat-label">Planlanan Hafta</div>
+          </div>
+          <div class="stat-card orange">
+            <div class="stat-icon">🎯</div>
+            <div class="stat-value" id="stat-avg-progress">%0</div>
+            <div class="stat-label">Ortalama İlerleme</div>
+          </div>
+        </div>
+
+        <!-- KPSS Performans Göstergeleri (KPI Özet Kartları) -->
+        <div class="card mb-lg mt-md" style="border: 1px solid rgba(124, 58, 237, 0.2); background: radial-gradient(circle at 90% 10%, rgba(124, 58, 237, 0.04) 0%, rgba(0,0,0,0) 40%), var(--bg-card);">
+          <h3 class="mb-md" style="display:flex; align-items:center; gap:6px;">📈 KPSS Performans Göstergeleri (Toplu KPI Özetleri)</h3>
+          <div class="stats-grid" style="grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; margin-bottom: 0;">
+            <div class="stat-card" style="border-left: 4px solid var(--primary-color); background: rgba(20,23,38,0.4); padding: var(--space-md);">
+              <div class="stat-icon" style="color:var(--primary-color);">⏱️</div>
+              <div class="stat-value" id="kpi-avg-weekly-hours" style="font-size: var(--font-xl);">0.0 Saat</div>
+              <div class="stat-label" style="font-size: var(--font-xs);">Öğrenci Başına Haftalık Çalışma</div>
+            </div>
+            <div class="stat-card" style="border-left: 4px solid #10b981; background: rgba(20,23,38,0.4); padding: var(--space-md);">
+              <div class="stat-icon" style="color:#10b981;">✏️</div>
+              <div class="stat-value" id="kpi-total-weekly-questions" style="font-size: var(--font-xl);">0</div>
+              <div class="stat-label" style="font-size: var(--font-xs);">Haftalık Toplam Çözülen Soru</div>
+            </div>
+            <div class="stat-card" style="border-left: 4px solid #3b82f6; background: rgba(20,23,38,0.4); padding: var(--space-md);">
+              <div class="stat-icon" style="color:#3b82f6;">🎯</div>
+              <div class="stat-value" id="kpi-avg-latest-net" style="font-size: var(--font-xl);">0.00 Net</div>
+              <div class="stat-label" style="font-size: var(--font-xs);">Son Sınav Net Ortalaması</div>
+            </div>
+            <div class="stat-card" style="border-left: 4px solid #f59e0b; background: rgba(20,23,38,0.4); padding: var(--space-md);">
+              <div class="stat-icon" style="color:#f59e0b;">📊</div>
+              <div class="stat-value" id="kpi-avg-completion-rate" style="font-size: var(--font-xl);">%0</div>
+              <div class="stat-label" style="font-size: var(--font-xs);">Müfredat Tamamlama Oranı</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Dashboard Grid -->
+        <div class="dashboard-grid">
+          <!-- Recent Activity -->
+          <div class="recent-activity">
+            <h3>📋 Son Aktiviteler</h3>
+            <div class="activity-list" id="activity-list">
+              <div class="empty-state">
+                <div class="empty-icon">📋</div>
+                <p>Henüz aktivite yok. Öğrenci ekleyerek başlayın.</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Countdown -->
+          <div class="countdown-card" id="countdown-card">
+            <h3>⏰ En Yakın Sınav</h3>
+            <div id="countdown-content">
+              <div class="empty-state">
+                <div class="empty-icon">📅</div>
+                <p>Sınav tarihi belirlenen öğrenci yok.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== STUDENTS SECTION ===== -->
+      <section id="students-section" class="section">
+        <div class="students-master-detail-layout">
+          <!-- Left Column: Student Portfolio -->
+          <div class="students-portfolio-pane">
+            <div class="portfolio-header">
+              <div>
+                <h2>Öğrenci Portföyü</h2>
+                <p>Kayıtlı KPSS öğrencilerinizi yönetin ve gelişimlerini izleyin.</p>
+              </div>
+              <button class="btn btn-primary" id="add-student-btn">
+                ➕ Yeni Öğrenci
+              </button>
+            </div>
+            
+            <div class="search-box-wrapper">
+              <span class="search-icon">🔍</span>
+              <input type="text" id="student-search-input" placeholder="İsim, hedef veya notlarda ara..." oninput="filterStudentsList()">
+            </div>
+            
+            <div style="font-size: 9px; font-weight: 800; color: var(--text-muted); text-transform: uppercase; margin-top: 14px; letter-spacing: 0.5px;">KOÇLUK DURUMU</div>
+            <div class="filter-pills-row" id="student-status-filter-pills" style="margin-top: 4px; margin-bottom: 14px; display: flex; gap: 4px;">
+              <button class="filter-pill active" onclick="setStudentStatusFilter('Tümü')" id="btn-status-all">Tümü</button>
+              <button class="filter-pill" onclick="setStudentStatusFilter('Aktif')" id="btn-status-active">🟢 Aktif</button>
+              <button class="filter-pill" onclick="setStudentStatusFilter('Ön Görüşmede')" id="btn-status-lead">🟡 Ön Görüşmede</button>
+              <button class="filter-pill" onclick="setStudentStatusFilter('Pasif')" id="btn-status-passive">⚪ Pasif</button>
+            </div>
+            
+            <div style="font-size: 9px; font-weight: 800; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px;">BRANŞ & HEDEF ETİKETLERİ</div>
+            <div class="filter-pills-row" id="student-filter-pills" style="margin-top: 4px; display: flex; flex-wrap: wrap; gap: 4px;">
+              <button class="filter-pill active" onclick="setStudentFilter('Tümü')">Tümü</button>
+              <button class="filter-pill" onclick="setStudentFilter('Lisans GY-GK')">Lisans GY-GK</button>
+              <button class="filter-pill" onclick="setStudentFilter('Eğitim Bilimleri')">Eğitim Bilimleri</button>
+              <button class="filter-pill" onclick="setStudentFilter('ÖABT Sınıf')">ÖABT Sınıf</button>
+              <button class="filter-pill" onclick="setStudentFilter('Önlisans GY-GK')">Önlisans GY-GK</button>
+              <button class="filter-pill" onclick="setStudentFilter('Matematik Odaklı')">Matematik Odaklı</button>
+            </div>
+            
+            <div class="students-list-wrapper" id="students-portfolio-list">
+              <!-- JS populated list -->
+            </div>
+          </div>
+          
+          <!-- Right Column: Student Detail -->
+          <div class="students-detail-pane" id="students-detail-container">
+            <div class="empty-detail-state">
+              <div class="avatar-placeholder">👤</div>
+              <h3>Öğrenci Detay Sayfası</h3>
+              <p>Öğrencinin KPSS gelişim durumunu, deneme netlerini, haftalık ders programlarını ve ödev geçmişini görmek için sol taraftan bir öğrenci seçin.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== SUBJECTS SECTION ===== -->
+      <section id="subjects-section" class="section">
+        <div class="section-header">
+          <div>
+            <h1>📚 Ders & Konular</h1>
+            <p>Öğrencinin ders ve konularını yönetin</p>
+          </div>
+          <button class="btn btn-secondary btn-sm" onclick="restoreMissingTopics(state.selectedStudentId)" title="Yanlışlıkla silinen varsayılan konuları geri getirir.">🔄 Eksik Konuları Tamamla</button>
+        </div>
+
+        <!-- Student Selector -->
+        <div class="student-selector" id="subjects-student-selector">
+          <label>👤 Öğrenci Seçin:</label>
+          <select id="subjects-student-select">
+            <option value="">-- Öğrenci Seçin --</option>
+          </select>
+        </div>
+
+        <!-- Subjects Content -->
+        <div id="subjects-content">
+          <div class="empty-state" id="subjects-empty">
+            <div class="empty-icon">📚</div>
+            <h3>Öğrenci seçin</h3>
+            <p>Ders ve konuları görüntülemek için yukarıdan bir öğrenci seçin.</p>
+          </div>
+          <div class="subjects-list" id="subjects-list"></div>
+        </div>
+      </section>
+
+      <!-- ===== WEEKLY PLAN SECTION ===== -->
+      <section id="weekly-section" class="section">
+        <div class="section-header">
+          <div>
+            <h1>📅 Haftalık Program</h1>
+            <p>Haftalık çalışma planlarını oluşturun ve takip edin</p>
+          </div>
+          <div class="btn-group">
+            <button class="btn btn-primary" id="add-week-btn">
+              ➕ Yeni Hafta Ekle
+            </button>
+            <button class="btn btn-secondary" id="print-weekly-btn">
+              🖨️ Yazdır
+            </button>
+          </div>
+        </div>
+
+        <!-- Student Selector -->
+        <div class="student-selector" id="weekly-student-selector">
+          <label>👤 Öğrenci Seçin:</label>
+          <select id="weekly-student-select">
+            <option value="">-- Öğrenci Seçin --</option>
+          </select>
+        </div>
+
+        <!-- Student Routine Information Panel -->
+        <div id="weekly-student-routine" style="margin-top: var(--space-md); margin-bottom: var(--space-md); padding: var(--space-md); background: rgba(124, 58, 237, 0.05); border: 1px dashed rgba(124, 58, 237, 0.3); border-radius: var(--radius-md); font-size: var(--font-sm); display: none; text-align: left;">
+        </div>
+
+        <!-- Weeks Content -->
+        <div id="weekly-content">
+          <div class="empty-state" id="weekly-empty">
+            <div class="empty-icon">📅</div>
+            <h3>Öğrenci seçin</h3>
+            <p>Haftalık programı görüntülemek için yukarıdan bir öğrenci seçin.</p>
+          </div>
+          
+          <div id="weekly-dnd-layout" class="hidden weekly-dnd-layout">
+            <div class="dnd-sidebar">
+              <!-- Sidebar Tabs -->
+              <div class="sidebar-tabs" style="display:flex; border-bottom:1px solid var(--border-color); margin-bottom:var(--space-md);">
+                <button class="sidebar-tab active" id="sidebar-tab-topics" onclick="switchSidebarTab('topics')" style="flex:1; background:none; border:none; padding:10px; color:var(--text-primary); font-weight:600; cursor:pointer; font-size:var(--font-sm);">📚 Konular</button>
+                <button class="sidebar-tab" id="sidebar-tab-videos" onclick="switchSidebarTab('videos')" style="flex:1; background:none; border:none; padding:10px; color:var(--text-muted); font-weight:600; cursor:pointer; font-size:var(--font-sm);">🎥 Videolar</button>
+              </div>
+              
+              <div id="sidebar-content-topics">
+                <p style="font-size: var(--font-xs); color: var(--text-muted); margin-bottom: var(--space-xs);">Konuları sürükleyip programdaki günlere bırakın.</p>
+                <div style="margin-bottom:var(--space-sm);">
+                  <select id="dnd-topic-subject-select" onchange="const studentId = document.getElementById('weekly-student-select').value; if (studentId) { renderDndAvailableTopics(getStudent(studentId)); }" style="width:100%; padding:8px 10px; background:var(--bg-primary); border:1px solid var(--border-color); color:var(--text-primary); border-radius:var(--radius-sm); font-size:var(--font-xs); outline:none; cursor:pointer;">
+                    <option value="All">Tüm Dersler</option>
+                  </select>
+                </div>
+                <div style="margin-bottom:var(--space-md); display:flex; align-items:center;">
+                  <label style="display:flex; align-items:center; gap:6px; font-size:var(--font-xs); color:var(--text-secondary); cursor:pointer; user-select:none;">
+                    <input type="checkbox" id="dnd-show-planned-toggle" onchange="const studentId = document.getElementById('weekly-student-select').value; if (studentId) { renderDndAvailableTopics(getStudent(studentId)); }" style="cursor:pointer; accent-color: var(--primary-color);">
+                    Planlanan Konuları Göster
+                  </label>
+                </div>
+                <div id="dnd-available-topics" class="dnd-topics-list"></div>
+              </div>
+              
+              <div id="sidebar-content-videos" class="hidden">
+                <p style="font-size: var(--font-xs); color: var(--text-muted); margin-bottom: var(--space-md);">KPSS videolarını sürükleyip programdaki günlere bırakın.</p>
+                <div style="margin-bottom:var(--space-sm);">
+                  <select id="dnd-video-subject-select" onchange="renderDndAvailableVideos()" style="width:100%; padding:6px; background:var(--bg-primary); border:1px solid var(--border-color); color:var(--text-primary); border-radius:var(--radius-sm); font-size:var(--font-xs);">
+                    <option value="All">Tüm Dersler</option>
+                    <option value="Tarih">Tarih</option>
+                    <option value="Coğrafya">Coğrafya</option>
+                    <option value="Türkçe">Türkçe</option>
+                    <option value="Matematik">Matematik</option>
+                    <option value="Vatandaşlık">Vatandaşlık</option>
+                  </select>
+                </div>
+                <div id="dnd-available-videos" class="dnd-topics-list" style="max-height: 400px; overflow-y: auto;"></div>
+              </div>
+            </div>
+            <div class="dnd-main">
+              <div class="weeks-container" id="weeks-container"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== PROGRESS SECTION ===== -->
+      <section id="progress-section" class="section">
+        <div class="section-header">
+          <div>
+            <h1>📈 İlerleme Takibi</h1>
+            <p>Öğrencinin ders bazlı ilerleme durumunu inceleyin</p>
+          </div>
+        </div>
+
+        <!-- Student Selector -->
+        <div class="student-selector" id="progress-student-selector">
+          <label>👤 Öğrenci Seçin:</label>
+          <select id="progress-student-select">
+            <option value="">-- Öğrenci Seçin --</option>
+          </select>
+        </div>
+
+        <!-- Progress Content -->
+        <div id="progress-content">
+          <div class="empty-state" id="progress-empty">
+            <div class="empty-icon">📈</div>
+            <h3>Öğrenci seçin</h3>
+            <p>İlerleme bilgilerini görüntülemek için yukarıdan bir öğrenci seçin.</p>
+          </div>
+          
+          <!-- Overall predictions dashboard panel -->
+          <div id="progress-overall-analytics" class="card mt-lg" style="border: 1px solid rgba(124, 58, 237, 0.2); background: radial-gradient(circle at 50% 0%, rgba(124, 58, 237, 0.05) 0%, rgba(0,0,0,0) 50%), var(--bg-card); display: none;">
+            <div class="section-header" style="margin-bottom: var(--space-md); border-bottom: 1px solid var(--border-color); padding-bottom: var(--space-sm);">
+              <div>
+                <h3 style="margin-bottom: 0;">🔮 Yapay Zeka Destekli Hedef Net Tahminleme Paneli</h3>
+                <p style="font-size: var(--font-xs); color: var(--text-muted); margin: 2px 0 0 0;">Öğrencilerinizin deneme ivmesi, soru çözme istikrarı ve müfredat tamamlama hızlarına göre gelecek sınav net tahminleri</p>
+              </div>
+            </div>
+            
+            <div class="progress-overview" style="margin-bottom: 0; display: flex; gap: var(--space-lg); flex-wrap: wrap;">
+              <!-- Left side: Bar chart -->
+              <div class="card" style="flex: 2; min-width: 300px; padding: var(--space-md); background: rgba(0,0,0,0.15);">
+                <h4>📊 Mevcut Net vs. Gelecek Sınav Hedef Neti</h4>
+                <div id="overall-predictions-chart-container" style="width:100%; height:260px; margin-top:var(--space-md); display:flex; align-items:center; justify-content:center; background: rgba(10,12,22,0.4); border-radius: var(--radius-md); border:1px solid var(--border-color); position:relative; overflow:hidden;"></div>
+              </div>
+              
+              <!-- Right side: Informative parameters card -->
+              <div class="card" style="flex: 1; min-width: 250px; padding: var(--space-md); background: rgba(0,0,0,0.15); display: flex; flex-direction: column; justify-content: space-between;">
+                <div>
+                  <h4 style="margin-bottom: var(--space-md);">📋 Tahmin Kriterleri ve Ağırlıkları</h4>
+                  <div style="display:flex; flex-direction:column; gap:var(--space-sm); font-size: var(--font-xs);">
+                    <div style="display:flex; justify-content:space-between; border-bottom: 1px dashed rgba(255,255,255,0.04); padding-bottom: 4px;">
+                      <span>📈 <strong>Deneme Sınavı İvmesi:</strong></span>
+                      <span style="color:var(--text-accent); font-weight: 700;">Ağırlık: %35</span>
+                    </div>
+                    <div style="display:flex; justify-content:space-between; border-bottom: 1px dashed rgba(255,255,255,0.04); padding-bottom: 4px;">
+                      <span>✏️ <strong>Soru Çözüm İstikrarı:</strong></span>
+                      <span style="color:#10b981; font-weight: 700;">Ağırlık: %30</span>
+                    </div>
+                    <div style="display:flex; justify-content:space-between; border-bottom: 1px dashed rgba(255,255,255,0.04); padding-bottom: 4px;">
+                      <span>📚 <strong>Müfredat İlerleme Hızı:</strong></span>
+                      <span style="color:#3b82f6; font-weight: 700;">Ağırlık: %25</span>
+                    </div>
+                    <div style="display:flex; justify-content:space-between; padding-bottom: 4px;">
+                      <span>⚖️ <strong>Azalan Verimler Kanunu:</strong></span>
+                      <span style="color:#f59e0b; font-weight: 700;">Dinamik Dengeleyici</span>
+                    </div>
+                  </div>
+                </div>
+                <div style="margin-top:var(--space-md); padding-top:var(--space-sm); border-top: 1px solid var(--border-color); font-size: var(--font-xs); color: var(--text-muted); line-height: 1.5;">
+                  💡 Sistem, öğrencilerin son iki deneme sonucundaki değişimi, haftalık çözdükleri soru adedinin kendi hedeflerine oranını ve tamamlanan konu sayısını analiz ederek bir sonraki deneme sınavı için gerçekçi bir net gelişim tahmini üretir.
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div id="progress-data" class="hidden">
+            <!-- Overall progress -->
+            <div class="stats-grid mb-lg">
+              <div class="stat-card green">
+                <div class="stat-icon">✅</div>
+                <div class="stat-value" id="prog-completed">0</div>
+                <div class="stat-label">Tamamlanan</div>
+              </div>
+              <div class="stat-card blue">
+                <div class="stat-icon">🔄</div>
+                <div class="stat-value" id="prog-in-progress">0</div>
+                <div class="stat-label">Devam Eden</div>
+              </div>
+              <div class="stat-card orange">
+                <div class="stat-icon">❌</div>
+                <div class="stat-value" id="prog-not-started">0</div>
+                <div class="stat-label">Başlanmadı</div>
+              </div>
+              <div class="stat-card purple">
+                <div class="stat-icon">🎯</div>
+                <div class="stat-value" id="prog-percentage">%0</div>
+                <div class="stat-label">Genel İlerleme</div>
+              </div>
+            </div>
+
+            <!-- Donut Chart -->
+            <div class="progress-overview">
+              <div class="chart-card">
+                <h3>📊 Genel Durum Grafiği</h3>
+                <div class="donut-chart">
+                  <svg class="donut-svg" viewBox="0 0 42 42" id="donut-chart-svg">
+                    <circle cx="21" cy="21" r="15.9155" fill="none" stroke="rgba(124,58,237,0.1)" stroke-width="3"/>
+                  </svg>
+                  <div class="donut-legend" id="donut-legend">
+                    <div class="legend-item">
+                      <div class="legend-color" style="background: #10b981;"></div>
+                      <span>Tamamlanan: <strong id="legend-completed">0</strong></span>
+                    </div>
+                    <div class="legend-item">
+                      <div class="legend-color" style="background: #3b82f6;"></div>
+                      <span>Devam Eden: <strong id="legend-in-progress">0</strong></span>
+                    </div>
+                    <div class="legend-item">
+                      <div class="legend-color" style="background: #6b7280;"></div>
+                      <span>Başlanmadı: <strong id="legend-not-started">0</strong></span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Subject breakdown -->
+              <div class="progress-card">
+                <h3>📚 Ders Bazlı İlerleme</h3>
+                <div class="progress-subject-list" id="progress-subject-list">
+                </div>
+              </div>
+            </div>
+
+            <!-- Priority distribution -->
+            <div class="card mt-lg">
+              <h3 class="mb-lg" style="font-size: var(--font-lg); font-weight: 700;">🎯 Öncelik Dağılımı</h3>
+              <div class="stats-grid">
+                <div class="stat-card" style="border-left: 3px solid #ef4444;">
+                  <div class="stat-value" id="priority-high-count">0</div>
+                  <div class="stat-label">🔴 Yüksek Öncelik</div>
+                </div>
+                <div class="stat-card" style="border-left: 3px solid #f59e0b;">
+                  <div class="stat-value" id="priority-medium-count">0</div>
+                  <div class="stat-label">🟡 Orta Öncelik</div>
+                </div>
+                <div class="stat-card" style="border-left: 3px solid #10b981;">
+                  <div class="stat-value" id="priority-low-count">0</div>
+                  <div class="stat-label">🟢 Düşük Öncelik</div>
+                </div>
+              </div>
+            </div>
+            
+            <!-- Individual Prediction Analytics -->
+            <div class="card mt-lg" style="border: 1px solid rgba(124, 58, 237, 0.2); background: radial-gradient(circle at 10% 10%, rgba(124, 58, 237, 0.04) 0%, rgba(0,0,0,0) 40%), var(--bg-card);">
+              <h3 class="mb-md">🔮 Akıllı Sınav Hedefi & Net Tahmini</h3>
+              <div class="progress-overview" style="margin-bottom: 0; display: flex; gap: var(--space-lg); flex-wrap: wrap;">
+                <!-- Left: Chart comparing selected student's Current Net vs Predicted Next Net -->
+                <div class="card" style="flex: 2; min-width: 300px; padding: var(--space-md); background: rgba(0,0,0,0.15);">
+                  <h4>📊 Net Karşılaştırma Grafiği</h4>
+                  <div id="student-prediction-chart-container" style="width:100%; height:200px; margin-top:var(--space-md); display:flex; align-items:center; justify-content:center; background: rgba(10,12,22,0.4); border-radius: var(--radius-md); border:1px solid var(--border-color); position:relative; overflow:hidden;"></div>
+                </div>
+                <!-- Right: Detailed Criteria Breakdown and prediction card -->
+                <div class="card" style="flex: 1; min-width: 250px; padding: var(--space-md); background: rgba(0,0,0,0.15); display: flex; flex-direction: column; justify-content: space-between;">
+                  <div>
+                    <h4>📋 Tahminleme Kriterleri & Etki Dağılımı</h4>
+                    <div id="student-prediction-breakdown" style="display:flex; flex-direction:column; gap:var(--space-sm); font-size: var(--font-xs); margin-top: var(--space-sm);">
+                      <!-- Populate dynamically in JS -->
+                    </div>
+                  </div>
+                  <div id="student-prediction-target-pill" style="margin-top:var(--space-md); padding:8px 12px; background:rgba(16, 185, 129, 0.1); border:1px solid rgba(16, 185, 129, 0.25); color:#10b981; border-radius:var(--radius-sm); text-align:center; font-weight:700; font-size:var(--font-sm);">
+                    <!-- e.g. +2.8 Net Hedefi -->
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Branş Bazlı Gelişim Analiz Kartı -->
+            <div class="card mt-lg" style="border: 1px solid rgba(13, 148, 136, 0.2); background: radial-gradient(circle at 90% 10%, rgba(13, 148, 136, 0.04) 0%, rgba(0,0,0,0) 40%), var(--bg-card);">
+              <h3 class="mb-md" style="display:flex; justify-content:space-between; align-items:center;">
+                <span>📈 Branş Bazlı Gelişim Analizi (GY, GK ve Eğitim Bilimleri)</span>
+              </h3>
+              <p style="font-size: var(--font-xs); color: var(--text-muted); margin-bottom: var(--space-md);">Öğrencinin katıldığı deneme sınavları bazında Genel Yetenek, Genel Kültür ve Eğitim Bilimleri ders grubu net gelişim seyri.</p>
+              
+              <div class="progress-overview" style="margin-bottom: 0; display: flex; gap: var(--space-lg); flex-wrap: wrap;">
+                <!-- Left side: Branch-specific net scores line chart -->
+                <div class="card" style="flex: 2; min-width: 300px; padding: var(--space-md); background: rgba(0,0,0,0.15); position:relative;">
+                  <div style="display:flex; justify-content:flex-end; gap:16px; font-size:10px; font-weight:700; margin-bottom:8px;">
+                    <span style="display:flex; align-items:center; gap:4px; color:#8b5cf6;"><span style="display:inline-block; width:8px; height:8px; background:#8b5cf6; border-radius:50%;"></span> Genel Yetenek</span>
+                    <span style="display:flex; align-items:center; gap:4px; color:#3b82f6;"><span style="display:inline-block; width:8px; height:8px; background:#3b82f6; border-radius:50%;"></span> Genel Kültür</span>
+                    <span style="display:flex; align-items:center; gap:4px; color:#10b981;"><span style="display:inline-block; width:8px; height:8px; background:#10b981; border-radius:50%;"></span> Eğitim Bilimleri</span>
+                  </div>
+                  <div id="progress-branch-net-chart-container" style="width:100%; height:250px; display:flex; align-items:center; justify-content:center; background: rgba(10,12,22,0.4); border-radius: var(--radius-md); border:1px solid var(--border-color); position:relative; overflow:hidden;"></div>
+                </div>
+                
+                <!-- Right side: Branch Averages Cards -->
+                <div class="card" style="flex: 1; min-width: 250px; padding: var(--space-md); background: rgba(0,0,0,0.15); display: flex; flex-direction: column; justify-content: space-between;">
+                  <div>
+                    <h4 style="margin-bottom: var(--space-md);">📊 Branş Net Ortalamaları</h4>
+                    <div style="display:flex; flex-direction:column; gap:var(--space-sm); font-size: var(--font-xs);">
+                      <div style="display:flex; justify-content:space-between; border-bottom: 1px dashed rgba(255,255,255,0.04); padding-bottom: 6px;">
+                        <span style="font-weight:600; color:#8b5cf6;">Genel Yetenek:</span>
+                        <strong id="branch-avg-gy" style="font-size:1.15rem; color:#8b5cf6;">0.00 Net</strong>
+                      </div>
+                      <div style="display:flex; justify-content:space-between; border-bottom: 1px dashed rgba(255,255,255,0.04); padding-bottom: 6px;">
+                        <span style="font-weight:600; color:#3b82f6;">Genel Kültür:</span>
+                        <strong id="branch-avg-gk" style="font-size:1.15rem; color:#3b82f6;">0.00 Net</strong>
+                      </div>
+                      <div style="display:flex; justify-content:space-between; border-bottom: 1px dashed rgba(255,255,255,0.04); padding-bottom: 6px;">
+                        <span style="font-weight:600; color:#10b981;">Eğitim Bilimleri:</span>
+                        <strong id="branch-avg-eb" style="font-size:1.15rem; color:#10b981;">0.00 Net</strong>
+                      </div>
+                      <div style="display:flex; justify-content:space-between; padding-top: 6px;">
+                        <span style="font-weight:600; color:var(--text-secondary);">Toplam Net:</span>
+                        <strong id="branch-avg-total" style="font-size:1.15rem; color:var(--text-accent);">0.00 Net</strong>
+                      </div>
+                    </div>
+                  </div>
+                  <div style="margin-top:var(--space-md); padding-top:var(--space-sm); border-top: 1px solid var(--border-color); font-size: var(--font-xs); color: var(--text-muted); line-height: 1.4;">
+                    💡 KPSS sınavlarında Genel Yetenek ve Genel Kültür standart sapma ve ağırlıkları yüksek olduğundan, ders grubu bazında net takipleri stratejik çalışma planı hazırlamada koça kritik veri sağlar.
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Gelişim Raporu Kartı Oluşturucu (Kozmik Gece Teması) -->
+            <div class="card mt-lg" style="border: 1px solid rgba(139, 92, 246, 0.2); background: radial-gradient(circle at 50% 10%, rgba(139, 92, 246, 0.05) 0%, rgba(0,0,0,0) 50%), var(--bg-card);">
+              <h3 class="mb-md">📋 Gelişim Raporu Kartı Oluşturucu (Kozmik Gece Teması)</h3>
+              <p style="font-size: var(--font-xs); color: var(--text-muted); margin-bottom: var(--space-md);">Öğrencinin ilerleme, soru çözümü, deneme netleri ve hız/verimlilik endeksini tek tıkla şık bir karne görseline dönüştürün veya WhatsApp paylaşımı için kopyalayın.</p>
+              
+              <div style="display:flex; flex-direction:column; align-items:center; gap:var(--space-md);">
+                <!-- Card Container (Visual Preview) -->
+                <div id="report-card-preview-container" style="background:#0f172a; border-radius:16px; padding:2px; border: 1px solid rgba(255,255,255,0.06); width:100%; max-width:600px; box-shadow: 0 15px 30px rgba(0,0,0,0.4); overflow:hidden; display: flex; justify-content: center; align-items: center;">
+                  <!-- Rendered dynamically as SVG in JS -->
+                </div>
+                
+                <!-- Action Buttons -->
+                <div style="display:flex; gap:12px; flex-wrap:wrap; justify-content:center; width:100%; margin-top:var(--space-sm);">
+                  <button class="btn btn-primary" onclick="downloadReportCardPng()" style="display:flex; align-items:center; gap:6px; background:#4f46e5; border:none; padding:10px 18px; border-radius:8px; font-weight:600; cursor:pointer;"><span style="font-size:1.1rem;">📥</span> PNG İndir</button>
+                  <button class="btn btn-secondary" onclick="downloadReportCardSvg()" style="display:flex; align-items:center; gap:6px; padding:10px 18px; border-radius:8px; font-weight:600; cursor:pointer;"><span style="font-size:1.1rem;">📥</span> SVG İndir</button>
+                  <button class="btn btn-secondary" onclick="copyReportCardText()" style="display:flex; align-items:center; gap:6px; padding:10px 18px; border-radius:8px; font-weight:600; cursor:pointer;"><span style="font-size:1.1rem;">📋</span> Pano İçin Özet Metin Kopyala</button>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== COACH EXAMS SECTION ===== -->
+      <section id="coach-exams-section" class="section">
+        <div class="section-header">
+          <div>
+            <h1>🎯 Öğrenci Deneme Analizleri</h1>
+            <p>Tüm öğrencilerin deneme sonuçlarını ve genel net gelişimlerini inceleyin</p>
+          </div>
+        </div>
+
+        <!-- Student Selector for Coach Analytics -->
+        <div class="student-selector">
+          <label>👤 Analiz Edilecek Öğrenci:</label>
+          <select id="coach-exams-student-select" style="width:100%;">
+            <option value="">-- Öğrenci Seçin (Detaylı Analiz & Kayıt Ekle) --</option>
+          </select>
+        </div>
+
+        <!-- Student Detailed Analytics Panel (Shown when a student is selected) -->
+        <div id="coach-student-analytics-panel" class="hidden" style="display:none; margin-top:var(--space-lg); flex-direction:column; gap:var(--space-lg);">
+          
+          <!-- Graphs Grid (Net, Score, and Weekly Questions charts) -->
+          <div class="progress-overview">
+            <div class="card">
+              <h3>📈 Net Gelişim Grafiği</h3>
+              <div id="coach-net-chart-container" style="width:100%; height:220px; margin-top:var(--space-md); display:flex; align-items:center; justify-content:center; background: rgba(10,12,22,0.4); border-radius: var(--radius-md); border:1px solid var(--border-color); position:relative; overflow:hidden;"></div>
+            </div>
+            <div class="card">
+              <h3>📈 Puan Gelişim Grafiği</h3>
+              <div id="coach-score-chart-container" style="width:100%; height:220px; margin-top:var(--space-md); display:flex; align-items:center; justify-content:center; background: rgba(10,12,22,0.4); border-radius: var(--radius-md); border:1px solid var(--border-color); position:relative; overflow:hidden;"></div>
+            </div>
+            <div class="card">
+              <h3>📈 Haftalık Soru Çözüm Grafiği</h3>
+              <div id="coach-weekly-questions-chart-container" style="width:100%; height:220px; margin-top:var(--space-md); display:flex; align-items:center; justify-content:center; background: rgba(10,12,22,0.4); border-radius: var(--radius-md); border:1px solid var(--border-color); position:relative; overflow:hidden;"></div>
+            </div>
+          </div>
+
+          <div class="dashboard-grid">
+            <!-- Add Mock Exam Form for Coach -->
+            <div class="card">
+              <h3>➕ Deneme Sonucu Ekle (Koç Girişi)</h3>
+              <form id="coach-exam-form" class="mt-md" style="display:flex; flex-direction:column; gap:var(--space-md);">
+                <div class="form-row">
+                  <div class="form-group" style="flex:2;">
+                    <label for="coach-exam-title">Deneme Başlığı / Yayın</label>
+                    <input type="text" id="coach-exam-title" placeholder="Örn: Limit TYT Denemesi" required>
+                  </div>
+                  <div class="form-group" style="flex:1;">
+                    <label for="coach-exam-date">Tarih</label>
+                    <input type="date" id="coach-exam-date" required>
+                  </div>
+                </div>
+                <!-- Dynamic inputs will go here -->
+                <div id="coach-exam-scores-inputs" class="exam-subjects-grid">
+                  <!-- Dynamic inputs in JS -->
+                </div>
+                <div class="form-row">
+                  <div class="form-group">
+                    <label for="coach-exam-problem-accuracy">Problem Çözme Doğruluğu (%)</label>
+                    <input type="number" id="coach-exam-problem-accuracy" placeholder="Örn: 85" min="0" max="100">
+                  </div>
+                  <div class="form-group">
+                    <label for="coach-exam-reading-accuracy">Okuma &amp; Paragraf Doğruluğu (%)</label>
+                    <input type="number" id="coach-exam-reading-accuracy" placeholder="Örn: 90" min="0" max="100">
+                  </div>
+                </div>
+                <div class="form-row">
+                  <div class="form-group">
+                    <label for="coach-exam-calculated-score">Hesaplanan Puan (Otomatik)</label>
+                    <input type="text" id="coach-exam-calculated-score" placeholder="Otomatik hesaplanır" readonly style="background:rgba(255,255,255,0.03); border-color:rgba(124,58,237,0.25); color:var(--text-accent); font-weight:700;">
+                  </div>
+                  <div class="form-group">
+                    <label for="coach-exam-notes">Notlar</label>
+                    <input type="text" id="coach-exam-notes" placeholder="Örn: Türkçe paragrafta hızlanmalı.">
+                  </div>
+                </div>
+                <button type="button" class="btn btn-primary mt-sm" id="coach-exam-save-btn">💾 Deneme Kaydet (Koç)</button>
+              </form>
+            </div>
+            
+            <!-- Summary card for selected student -->
+            <div class="card" style="display:flex; flex-direction:column; justify-content:space-between;">
+              <div>
+                <h3>📊 Öğrenci Deneme Özeti</h3>
+                <div class="stats-grid mt-md" style="grid-template-columns: 1fr 1fr; gap:10px; margin-bottom:0;">
+                  <div class="stat-card" style="padding:var(--space-md); background: rgba(20,23,38,0.5);">
+                    <div style="font-size: var(--font-xs); color: var(--text-muted); font-weight:600; text-align:center;">ORTALAMA NET</div>
+                    <div class="stat-value" id="coach-exam-avg-net" style="font-size: var(--font-lg); margin:4px 0; text-align:center; color:var(--text-accent);">0.00 Net</div>
+                  </div>
+                  <div class="stat-card" style="padding:var(--space-md); background: rgba(20,23,38,0.5);">
+                    <div style="font-size: var(--font-xs); color: var(--text-muted); font-weight:600; text-align:center;">ORTALAMA PUAN</div>
+                    <div class="stat-value" id="coach-exam-avg-score" style="font-size: var(--font-lg); margin:4px 0; text-align:center; color:#34d399;">0.00</div>
+                  </div>
+                </div>
+                <div class="mt-lg" id="coach-exam-breakdown-list" style="display:flex; flex-direction:column; gap:6px;">
+                  <!-- Dynamic breakdown list -->
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Selected Student's Table -->
+          <div class="card">
+            <h3>📋 Öğrencinin Tüm Deneme Sonuçları</h3>
+            <div class="table-container mt-md">
+              <table class="data-table">
+                <thead>
+                  <tr id="coach-student-exams-table-header">
+                    <!-- Dynamic Headers -->
+                  </tr>
+                </thead>
+                <tbody id="coach-student-exams-tbody">
+                  <!-- Dynamic rows -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Overall Follow Table -->
+        <div class="card mb-lg mt-lg" id="coach-overall-exams-card">
+          <h3>📊 Toplu Deneme Takip Tablosu</h3>
+          <div class="table-container mt-md">
+            <table class="data-table" id="coach-exams-table">
+              <thead>
+                <tr>
+                  <th>Öğrenci</th>
+                  <th>Sınav Türü</th>
+                  <th>Deneme Sayısı</th>
+                  <th>Son Deneme Başlığı</th>
+                  <th>Son Deneme Neti</th>
+                  <th>Ortalama Net</th>
+                  <th>En Yüksek Net</th>
+                  <th>Puan Ortalama</th>
+                </tr>
+              </thead>
+              <tbody id="coach-exams-tbody">
+                <!-- JS populated -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+
+
+
+      <!-- ===== COACH SESSIONS SECTION ===== -->
+      <section id="coach-sessions-section" class="section">
+        <div class="section-header">
+          <div>
+            <h1>📅 Seans Planlayıcı (Koç Paneli)</h1>
+            <p>Öğrencilerinizle yapacağınız haftalık/aylık görüşme seanslarını planlayın ve gözlemlerinizi kaydedin</p>
+          </div>
+        </div>
+
+        <div class="student-selector">
+          <label>👤 Seansları Yönetilecek Öğrenci:</label>
+          <select id="coach-sessions-student-select" style="width:100%;" onchange="renderCoachSessions()">
+            <option value="">-- Öğrenci Seçin --</option>
+          </select>
+        </div>
+
+        <div id="coach-sessions-panel" class="hidden" style="display:none; margin-top:var(--space-lg); gap:var(--space-lg); flex-wrap:wrap; justify-content:space-between; align-items:stretch;">
+          <!-- Left card: Add new session -->
+          <div class="card" style="flex:1; min-width:300px;">
+            <h3 class="mb-md">➕ Yeni Seans Planla / Kaydet</h3>
+            <form id="coach-session-form" style="display:flex; flex-direction:column; gap:var(--space-md);">
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="coach-session-date">Görüşme Tarihi</label>
+                  <input type="date" id="coach-session-date" required>
+                </div>
+                <div class="form-group">
+                  <label for="coach-session-time">Görüşme Saati</label>
+                  <input type="time" id="coach-session-time" required>
+                </div>
+              </div>
+              <div class="form-group">
+                <label for="coach-session-status">Seans Durumu</label>
+                <select id="coach-session-status">
+                  <option value="Planlandı">📅 Planlandı</option>
+                  <option value="Gerçekleşti">✅ Gerçekleşti</option>
+                  <option value="İptal">❌ İptal</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="coach-session-notes">Koç Gözlemleri &amp; Notları</label>
+                <textarea id="coach-session-notes" placeholder="Örn: Bu hafta paragraf netleri arttı. Zaman yönetimi üzerine çalışıldı." style="height:120px;"></textarea>
+              </div>
+              <button type="button" class="btn btn-primary mt-sm" onclick="saveCoachSession()">💾 Seansı Kaydet</button>
+            </form>
+          </div>
+
+          <!-- Right card: Session History list -->
+          <div class="card" style="flex:2; min-width:350px;">
+            <h3 class="mb-md">📋 Geçmiş ve Gelecek Görüşme Seansları</h3>
+            <div class="table-container">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Tarih &amp; Saat</th>
+                    <th>Durum</th>
+                    <th>Koç Gözlemleri &amp; Notları</th>
+                    <th>İşlemler</th>
+                  </tr>
+                </thead>
+                <tbody id="coach-sessions-tbody">
+                  <!-- Dynamic sessions list -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== STUDENT DASHBOARD SECTION ===== -->
+      <section id="student-dashboard-section" class="section">
+        <div class="section-header">
+          <div>
+            <h1 id="stud-dash-welcome">📊 Öğrenci Paneli</h1>
+            <p id="stud-dash-subtitle">Hazırlık sürecinize genel bakış</p>
+          </div>
+          <button class="btn btn-secondary btn-sm" id="student-logout-btn">🚪 Çıkış Yap</button>
+        </div>
+        <!-- Student Stats Grid -->
+        <div class="stats-grid">
+          <div class="stat-card purple">
+            <div class="stat-icon">⏰</div>
+            <div class="stat-value" id="stud-stat-countdown">0</div>
+            <div class="stat-label">Sınava Kalan Gün</div>
+          </div>
+          <div class="stat-card green">
+            <div class="stat-icon">📝</div>
+            <div class="stat-value" id="stud-stat-today-questions">0</div>
+            <div class="stat-label">Bugün Çözülen Soru</div>
+          </div>
+          <div class="stat-card blue">
+            <div class="stat-icon">⏱️</div>
+            <div class="stat-value" id="stud-stat-week-hours">0</div>
+            <div class="stat-label">Bu Haftaki Çalışma (Saat)</div>
+          </div>
+          <div class="stat-card orange">
+            <div class="stat-icon">🎯</div>
+            <div class="stat-value" id="stud-stat-avg-net">0.00</div>
+            <div class="stat-label">Deneme Net Ortalaması</div>
+          </div>
+        </div>
+        <div class="dashboard-grid" style="grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));">
+          <!-- Weekly Task Progress Summary -->
+          <div class="card">
+            <h3>📅 Haftalık Program Özeti</h3>
+            <p style="font-size: var(--font-sm); color: var(--text-secondary); margin-bottom: var(--space-md);">Koçunuzun bu hafta sizin için hazırladığı programda tamamlanan çalışmalar:</p>
+            <div style="display:flex; align-items:center; gap:var(--space-md); margin-bottom: var(--space-lg);">
+              <div class="progress-bar lg" style="flex:1;">
+                <div class="progress-fill" id="stud-weekly-progress-fill" style="width:0%;"></div>
+              </div>
+              <span id="stud-weekly-progress-text" style="font-weight:700; color:var(--text-accent);">0/0 (%0)</span>
+            </div>
+            <div id="stud-weekly-quick-list" style="display:flex; flex-direction:column; gap:8px; max-height: 250px; overflow-y:auto; padding-right:5px;">
+              <!-- Checklist populated in JS -->
+            </div>
+          </div>
+          <!-- Weekly Question Goal Card -->
+          <div class="card" id="student-weekly-question-card" style="border: 1px solid rgba(16, 185, 129, 0.2); background: radial-gradient(circle at 10% 10%, rgba(16, 185, 129, 0.08) 0%, rgba(0,0,0,0) 40%), var(--bg-card); display:flex; flex-direction:column; justify-content:space-between;">
+            <div>
+              <h3>🎯 Haftalık Soru Hedefim</h3>
+              <p style="font-size: var(--font-sm); color: var(--text-secondary); margin-bottom: var(--space-md);">Belirlenen soru hedefinize yönelik güncel ilerleme durumunuz:</p>
+              <div style="display:flex; align-items:center; gap:var(--space-md); margin-bottom: var(--space-sm);">
+                <div class="progress-bar lg" style="flex:1;">
+                  <div class="progress-fill" id="stud-dashboard-weekly-question-bar" style="width:0%; background:#10b981;"></div>
+                </div>
+                <span id="stud-dashboard-weekly-question-text" style="font-weight:700; color:var(--text-accent);">0/0 (%0)</span>
+              </div>
+              <p id="stud-dashboard-weekly-question-subtext" style="font-size: var(--font-xs); color: var(--text-muted); margin-bottom: 0;">Bu hafta hedefinize ulaşmak için çalışmaya devam edin!</p>
+            </div>
+          </div>
+          <!-- Motivation & Info Card -->
+          <div class="card" style="display:flex; flex-direction:column; justify-content:space-between; background: linear-gradient(135deg, rgba(124, 58, 237, 0.1), rgba(59, 130, 246, 0.1)); border: 1px solid rgba(124, 58, 237, 0.2);">
+            <div>
+              <h3>💡 Motivasyon Köşesi</h3>
+              <p id="motivation-quote" style="font-style:italic; font-size:var(--font-lg); color:var(--text-primary); margin-top:var(--space-md); line-height:1.6;">"Başarı, her gün tekrarlanan küçük çabaların toplamıdır."</p>
+            </div>
+            <div style="margin-top:var(--space-lg); padding-top:var(--space-md); border-top:1px dashed rgba(124, 58, 237, 0.2); font-size:var(--font-sm); color:var(--text-secondary);">
+              <p id="stud-dash-routine-info"><strong>Rutin Durumu:</strong> Yükleniyor...</p>
+              <p id="stud-dash-target-info" style="margin-top:4px;"><strong>Hedef Puan:</strong> Yükleniyor...</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- KPSS Başarı Takip ve Rozetler -->
+        <div class="card mt-lg" id="student-milestones-card" style="border: 1px solid rgba(13, 148, 136, 0.2); background: radial-gradient(circle at 90% 10%, rgba(13, 148, 136, 0.05) 0%, rgba(0,0,0,0) 40%), var(--bg-card);">
+          <h3 style="display:flex; align-items:center; gap:6px;">🏆 KPSS Kilometre Taşları & Başarı Rozetleriniz</h3>
+          <p style="font-size: var(--font-xs); color: var(--text-muted); margin-bottom: var(--space-md);">Hazırlık süreciniz boyunca gösterdiğiniz olumlu çalışma hedefleri ve kazandığınız akademik rozetler.</p>
+          <div class="milestones-badges-grid" id="student-milestones-badges">
+            <!-- JS populated badges -->
+          </div>
+        </div>
+
+        <!-- Günlük Soru Giriş Alanı -->
+        <div class="card mt-lg" style="border: 1px solid rgba(52, 211, 153, 0.2); background: radial-gradient(circle at 10% 10%, rgba(16, 185, 129, 0.08) 0%, rgba(0,0,0,0) 40%), var(--bg-card);">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:var(--space-md);">
+            <h3 style="display:flex; align-items:center; gap:6px;">📝 Günlük Soru Giriş Paneli</h3>
+            <span style="font-size:var(--font-xs); color:var(--text-muted); font-weight:600;" id="stud-quick-solved-today">Bugün çözülen toplam soru: 0</span>
+          </div>
+          <p style="font-size:var(--font-xs); color:var(--text-muted); margin-bottom:var(--space-md);">Çözdüğünüz soruların ders bazlı verilerini hızlıca kaydederek günlük soru hedefinizi takip edin.</p>
+          
+          <form id="stud-quick-question-form" onsubmit="event.preventDefault(); submitQuickQuestionLog();" style="display:grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap:10px; align-items:flex-end;">
+            <div class="form-group" style="margin-bottom:0;">
+              <label for="quick-subject-select" style="font-size:11px; margin-bottom:2px;">Ders</label>
+              <select id="quick-subject-select" style="padding:8px; font-size:var(--font-xs); background:var(--bg-primary); border:1px solid var(--border-color); color:var(--text-primary); border-radius:var(--radius-sm); width:100%;" required>
+                <option value="">-- Ders Seçin --</option>
+              </select>
+            </div>
+            <div class="form-group" style="margin-bottom:0;">
+              <label for="quick-q-count" style="font-size:11px; margin-bottom:2px;">Çözülen Soru</label>
+              <input type="number" id="quick-q-count" placeholder="Örn: 40" min="1" style="padding:8px; font-size:var(--font-xs); background:var(--bg-primary); border:1px solid var(--border-color); color:var(--text-primary); border-radius:var(--radius-sm); width:100%; text-align:center;" required>
+            </div>
+            <div class="form-group" style="margin-bottom:0;">
+              <label for="quick-q-correct" style="font-size:11px; margin-bottom:2px;">Doğru</label>
+              <input type="number" id="quick-q-correct" placeholder="0" min="0" style="padding:8px; font-size:var(--font-xs); background:var(--bg-primary); border:1px solid var(--border-color); color:var(--text-primary); border-radius:var(--radius-sm); width:100%; text-align:center;" required>
+            </div>
+            <div class="form-group" style="margin-bottom:0;">
+              <label for="quick-q-wrong" style="font-size:11px; margin-bottom:2px;">Yanlış</label>
+              <input type="number" id="quick-q-wrong" placeholder="0" min="0" style="padding:8px; font-size:var(--font-xs); background:var(--bg-primary); border:1px solid var(--border-color); color:var(--text-primary); border-radius:var(--radius-sm); width:100%; text-align:center;" required>
+            </div>
+            <div class="form-group" style="margin-bottom:0;">
+              <label for="quick-q-blank" style="font-size:11px; margin-bottom:2px;">Boş</label>
+              <input type="number" id="quick-q-blank" placeholder="0" min="0" style="padding:8px; font-size:var(--font-xs); background:var(--bg-primary); border:1px solid var(--border-color); color:var(--text-primary); border-radius:var(--radius-sm); width:100%; text-align:center;" required>
+            </div>
+            <div>
+              <button class="btn btn-primary btn-sm" type="submit" style="width:100%; padding:10px; background:#10b981; border-color:#10b981; font-weight:700;">Hızlı Kaydet 💾</button>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <!-- ===== STUDENT WEEKLY PLAN SECTION ===== -->
+      <section id="student-weekly-section" class="section">
+        <div class="section-header">
+          <div>
+            <h1>📅 Çalışma Programım</h1>
+            <p>Haftalık planınızı inceleyin ve tamamladığınız konuları işaretleyin</p>
+          </div>
+        </div>
+        <div id="stud-weekly-content">
+          <!-- Populated in JS -->
+        </div>
+      </section>
+
+      <!-- ===== STUDENT SUBJECTS SECTION ===== -->
+      <section id="student-subjects-section" class="section">
+        <div class="section-header">
+          <div>
+            <h1>📚 Dersler & Konularım</h1>
+            <p>Derslerinizin konu listesini inceleyin ve tamamlama durumlarını güncelleyin</p>
+          </div>
+        </div>
+        <div class="subjects-list" id="stud-subjects-list"></div>
+      </section>
+
+      <!-- ===== STUDENT STUDY LOGS SECTION ===== -->
+      <section id="student-logs-section" class="section">
+        <div class="section-header">
+          <div>
+            <h1>📝 Soru & Çalışma Logu</h1>
+            <p>Günlük çözdüğünüz soru sayılarını ve çalışma sürelerinizi buraya girerek gelişiminizi kaydedin</p>
+          </div>
+        </div>
+        <div class="dashboard-grid">
+          <!-- Log Input Form -->
+          <div class="card">
+            <h3>➕ Yeni Çalışma Ekle</h3>
+            <form id="stud-log-form" class="mt-md" style="display:flex; flex-direction:column; gap:var(--space-md);">
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="stud-log-date">Tarih</label>
+                  <input type="date" id="stud-log-date" required>
+                </div>
+                <div class="form-group">
+                  <label for="stud-log-duration">Çalışma Süresi (Dakika)</label>
+                  <input type="number" id="stud-log-duration" placeholder="90" min="5" max="1440" required>
+                </div>
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="stud-log-subject">Ders</label>
+                  <select id="stud-log-subject" required>
+                    <option value="">Ders seçin</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label for="stud-log-topic">Konu</label>
+                  <select id="stud-log-topic" required>
+                    <option value="">Önce ders seçin</option>
+                  </select>
+                </div>
+              </div>
+              <div class="form-grid" style="grid-template-columns: repeat(3, 1fr); gap: 10px;">
+                <div class="form-group">
+                  <label for="stud-log-solved">Soru Sayısı</label>
+                  <input type="number" id="stud-log-solved" placeholder="40" min="0">
+                </div>
+                <div class="form-group">
+                  <label for="stud-log-correct">Doğru</label>
+                  <input type="number" id="stud-log-correct" placeholder="32" min="0">
+                </div>
+                <div class="form-group">
+                  <label for="stud-log-wrong">Yanlış</label>
+                  <input type="number" id="stud-log-wrong" placeholder="8" min="0">
+                </div>
+              </div>
+              <div class="form-group">
+                <label for="stud-log-notes">Not / Açıklama</label>
+                <input type="text" id="stud-log-notes" placeholder="Örn: 2 boş bıraktım, formülleri unutmuşum.">
+              </div>
+              <button type="button" class="btn btn-primary mt-sm" id="stud-log-save-btn">💾 Çalışmayı Kaydet</button>
+            </form>
+          </div>
+          <!-- Log Summary Card -->
+          <div class="card" style="display:flex; flex-direction:column; justify-content:space-between;">
+            <div>
+              <h3>📊 Son İstatistiklerim</h3>
+              <div class="stats-grid mt-md" style="grid-template-columns: 1fr 1fr; gap:10px; margin-bottom:0;">
+                <div class="stat-card" style="padding:var(--space-md); text-align:center;">
+                  <div class="stat-value" id="stud-log-stat-week-questions" style="font-size:var(--font-xl);">0</div>
+                  <div class="stat-label" style="font-size:var(--font-xs);">Haftalık Çözülen Soru</div>
+                </div>
+                <div class="stat-card" style="padding:var(--space-md); text-align:center;">
+                  <div class="stat-value" id="stud-log-stat-week-accuracy" style="font-size:var(--font-xl);">%0</div>
+                  <div class="stat-label" style="font-size:var(--font-xs);">Haftalık Doğruluk Oranı</div>
+                </div>
+              </div>
+            </div>
+            <div class="mt-lg" style="flex:1; display:flex; flex-direction:column; justify-content:center;">
+              <h4 style="font-size:var(--font-sm); color:var(--text-secondary); margin-bottom:var(--space-xs); font-weight:600;">🎯 Günlük Çalışma Süresi Hedefi</h4>
+              <p style="font-size:var(--font-xs); color:var(--text-muted); margin-bottom:var(--space-xs);" id="stud-log-target-text">0 / 4 saat bugün tamamlandı</p>
+              <div class="progress-bar" style="margin-bottom:var(--space-md);">
+                <div class="progress-fill" id="stud-log-target-bar" style="width:0%;"></div>
+              </div>
+              
+              <h4 style="font-size:var(--font-sm); color:var(--text-secondary); margin-bottom:var(--space-xs); font-weight:600; border-top:1px dashed rgba(255,255,255,0.06); padding-top:10px; margin-top:10px;">🎯 Haftalık Soru Hedefi</h4>
+              <p style="font-size:var(--font-xs); color:var(--text-muted); margin-bottom:var(--space-xs);" id="stud-log-weekly-question-target-text">0 / 0 soru son 7 günde tamamlandı</p>
+              <div class="progress-bar">
+                <div class="progress-fill" id="stud-log-weekly-question-target-bar" style="width:0%; background:#10b981;"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <!-- Log History Table -->
+        <div class="card mt-lg">
+          <h3>📋 Geçmiş Çalışma Loglarım</h3>
+          <div class="table-container mt-md">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Tarih</th>
+                  <th>Ders</th>
+                  <th>Konu</th>
+                  <th>Süre (Dk)</th>
+                  <th>Soru Adedi</th>
+                  <th>Doğru / Yanlış</th>
+                  <th>Başarı Oranı</th>
+                  <th>Not</th>
+                  <th>İşlem</th>
+                </tr>
+              </thead>
+              <tbody id="stud-log-tbody">
+                <!-- JS populated -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== STUDENT EXAMS SECTION ===== -->
+      <section id="student-exams-section" class="section">
+        <div class="section-header">
+          <div>
+            <h1>🎯 Deneme Sınavlarım</h1>
+            <p>Netlerinizi buraya girerek sınava kadar olan ilerlemenizi ve grafiksel gelişiminizi takip edin</p>
+          </div>
+        </div>
+        <!-- Chart Area -->
+        <div class="card mb-lg">
+          <h3>📈 Net Gelişim Grafiğim</h3>
+          <div id="stud-chart-container" style="width:100%; height:250px; margin-top:var(--space-md); display:flex; align-items:center; justify-content:center; background: rgba(10,12,22,0.4); border-radius: var(--radius-md); border:1px solid var(--border-color); position:relative; overflow:hidden;">
+            <!-- Dynamic SVG Graph will be loaded here -->
+          </div>
+        </div>
+        <div class="dashboard-grid">
+          <!-- Exam Entry Form -->
+          <div class="card">
+            <h3>➕ Yeni Deneme Sonucu Ekle</h3>
+            <form id="stud-exam-form" class="mt-md" style="display:flex; flex-direction:column; gap:var(--space-md);">
+              <div class="form-row">
+                <div class="form-group" style="flex:2;">
+                  <label for="stud-exam-title">Deneme Başlığı / Yayın</label>
+                  <input type="text" id="stud-exam-title" placeholder="Örn: 3D Türkiye Geneli TYT-1" required>
+                </div>
+                <div class="form-group" style="flex:1;">
+                  <label for="stud-exam-date">Tarih</label>
+                  <input type="date" id="stud-exam-date" required>
+                </div>
+              </div>
+              <!-- Scores container: dynamically populated based on examType (TYT, AYT, LGS, KPSS) -->
+              <div id="stud-exam-scores-inputs" class="exam-subjects-grid">
+                <!-- Dynamic inputs in JS -->
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="stud-exam-problem-accuracy">Problem Çözme Doğruluğu (%)</label>
+                  <input type="number" id="stud-exam-problem-accuracy" placeholder="Örn: 85" min="0" max="100">
+                </div>
+                <div class="form-group">
+                  <label for="stud-exam-reading-accuracy">Okuma &amp; Paragraf Doğruluğu (%)</label>
+                  <input type="number" id="stud-exam-reading-accuracy" placeholder="Örn: 90" min="0" max="100">
+                </div>
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="stud-exam-score-val">Hesaplanan Puan (Opsiyonel)</label>
+                  <input type="number" id="stud-exam-score-val" placeholder="Örn: 345.5" step="0.01" min="0" max="500">
+                </div>
+                <div class="form-group">
+                  <label for="stud-exam-notes">Ek Notlar</label>
+                  <input type="text" id="stud-exam-notes" placeholder="Örn: Süre yetmedi.">
+                </div>
+              </div>
+              <button type="button" class="btn btn-primary mt-sm" id="stud-exam-save-btn">💾 Deneme Sonucunu Kaydet</button>
+            </form>
+          </div>
+          <!-- Average Net Card -->
+          <div class="card" style="display:flex; flex-direction:column; justify-content:space-between;">
+            <div>
+              <h3>📊 Özet Analiz</h3>
+              <div class="stats-grid mt-md" style="grid-template-columns: 1fr; gap:10px; margin-bottom:0;">
+                <div class="stat-card" style="border-left: 3px solid var(--accent-color); text-align:left; padding:var(--space-md); background: rgba(20,23,38,0.5);">
+                  <div style="font-size: var(--font-xs); color: var(--text-muted); font-weight:600;">DENEME SAYISI</div>
+                  <div class="stat-value" id="stud-exam-stat-count" style="font-size: var(--font-2xl); margin:4px 0;">0</div>
+                  <div style="font-size: var(--font-xs); color: var(--text-secondary);" id="stud-exam-stat-type-label">Sınav Türü</div>
+                </div>
+              </div>
+              <div class="mt-lg" id="stud-exam-breakdown-averages" style="display:flex; flex-direction:column; gap:6px;">
+                <!-- Dynamic averages breakdown -->
+              </div>
+            </div>
+          </div>
+        </div>
+        <!-- Mock Exams List Table -->
+        <div class="card mt-lg">
+          <h3>📋 Tüm Deneme Sonuçlarım</h3>
+          <div class="table-container mt-md">
+            <table class="data-table">
+              <thead>
+                <tr id="stud-exams-table-header">
+                  <!-- Dynamic headers based on exam type -->
+                </tr>
+              </thead>
+              <tbody id="stud-exams-tbody">
+                <!-- Dynamic rows -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== COACH YOUTUBE ARCHIVE ===== -->
+      <section id="youtube-archive-section" class="section">
+        <div class="section-header">
+          <div>
+            <h1>🎥 YouTube Ders Videosu Arşivi</h1>
+            <p>KPSS hazırlık sürecinde öğrencilerinize önerebileceğiniz popüler video listeleri</p>
+          </div>
+        </div>
+
+        <!-- Filter bar -->
+        <div class="card mb-md">
+          <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
+            <span style="font-weight:600; font-size:var(--font-sm);">🔍 Ders Filtresi:</span>
+            <div style="display:flex; gap:6px; flex-wrap:wrap;" id="coach-yt-filters">
+              <!-- JS populated filters -->
+            </div>
+          </div>
+        </div>
+
+        <div class="exam-subjects-grid" id="coach-yt-grid">
+          <!-- JS populated playlists -->
+        </div>
+      </section>
+
+      <!-- ===== STUDENT YOUTUBE ARCHIVE ===== -->
+      <section id="student-youtube-section" class="section">
+        <div class="section-header">
+          <div>
+            <h1>🎥 KPSS Video Ders Kitaplığı</h1>
+            <p>Sınava hazırlık sürecinde ders bazlı YouTube konu anlatım videolarını izleyin</p>
+          </div>
+        </div>
+
+        <!-- Filter bar -->
+        <div class="card mb-md">
+          <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
+            <span style="font-weight:600; font-size:var(--font-sm);">🔍 Ders Filtresi:</span>
+            <div style="display:flex; gap:6px; flex-wrap:wrap;" id="student-yt-filters">
+              <!-- JS populated filters -->
+            </div>
+          </div>
+        </div>
+
+        <div class="exam-subjects-grid" id="student-yt-grid">
+          <!-- JS populated playlists -->
+        </div>
+      </section>
+
+      <!-- ===== STUDENT CHAT SECTION ===== -->
+      <section id="student-chat-section" class="section">
+        <div class="section-header" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
+          <div>
+            <h1>💬 Koçumla İletişim & Sohbet</h1>
+            <p>Koçunuzla anlık olarak görüşlerinizi paylaşın, sorularınızı sorun veya görüşme planınızı değiştirin.</p>
+          </div>
+          <button class="btn btn-secondary" onclick="clearStudentChat('active')" style="color:#ef4444; border-color:rgba(239,68,68,0.2); font-weight:600; padding:8px 14px; font-size:var(--font-xs); border-radius:10px;">🧹 Sohbeti Temizle</button>
+        </div>
+
+        <div class="card" style="display:flex; flex-direction:column; height:500px; max-width: 800px; margin: 0 auto; background: var(--bg-card); border: 1px solid var(--border-color);">
+          <!-- Chat Messages Area -->
+          <div id="student-chat-messages" style="flex:1; overflow-y:auto; padding:var(--space-md); display:flex; flex-direction:column; gap:var(--space-sm);">
+            <!-- Populated dynamically in JS -->
+          </div>
+          
+          <!-- Chat Input Area -->
+          <div style="padding:var(--space-md); border-top:1px solid var(--border-color); display:flex; gap:var(--space-sm); background:rgba(0,0,0,0.1);">
+            <input type="text" id="student-chat-input" onkeydown="if(event.key === 'Enter') sendStudentChatMessage()" placeholder="Koçunuza mesaj yazın..." style="flex:1; padding:10px; background:var(--bg-primary); border:1px solid var(--border-color); color:var(--text-primary); border-radius:var(--radius-sm); font-size:var(--font-sm);">
+            <button class="btn btn-primary" onclick="sendStudentChatMessage()" style="font-weight:600; padding:10px 18px;">Gönder ✉️</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== STUDENT SESSIONS SECTION ===== -->
+      <section id="student-sessions-section" class="section">
+        <div class="section-header">
+          <div>
+            <h1>📅 Görüşme Seanslarım</h1>
+            <p>Koçunuzla planlanan veya gerçekleşen görüşme seanslarınızın detayları ve koçunuzun sizin hakkındaki gözlemleri</p>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3 class="mb-md">📋 Görüşme Geçmişi ve Planlanan Seanslar</h3>
+          <div class="table-container">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Tarih &amp; Saat</th>
+                  <th>Durum</th>
+                  <th>Koç Gözlemleri &amp; Notları</th>
+                </tr>
+              </thead>
+              <tbody id="student-sessions-tbody">
+                <!-- Dynamic sessions list for student -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- ========== MODALS ========== -->
+
+  <!-- Student Modal -->
+  <div class="modal-overlay" id="student-modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2 id="student-modal-title">Yeni Öğrenci Ekle</h2>
+        <button class="modal-close" id="student-modal-close">✕</button>
+      </div>
+      <div class="modal-body">
+        <form id="student-form">
+          <input type="hidden" id="student-id">
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="student-name">Ad</label>
+              <input type="text" id="student-name" placeholder="Öğrencinin adı" required>
+            </div>
+            <div class="form-group">
+              <label for="student-surname">Soyad</label>
+              <input type="text" id="student-surname" placeholder="Öğrencinin soyadı" required>
+            </div>
+            <div class="form-group">
+              <label for="student-phone">Telefon</label>
+              <input type="tel" id="student-phone" placeholder="05XX XXX XX XX">
+            </div>
+            <div class="form-group">
+              <label for="student-email">E-posta</label>
+              <input type="email" id="student-email" placeholder="ornek@mail.com">
+            </div>
+            <div class="form-group">
+              <label for="student-age">Yaş</label>
+              <input type="number" id="student-age" placeholder="18" min="10" max="99">
+            </div>
+            <div class="form-group">
+              <label for="student-exam">Sınav Türü</label>
+              <select id="student-exam" required>
+                <option value="">Sınav türü seçin</option>
+                <optgroup label="YKS">
+                  <option value="TYT">YKS - TYT</option>
+                  <option value="AYT">YKS - AYT</option>
+                </optgroup>
+                <optgroup label="KPSS">
+                  <option value="KPSS Lisans">KPSS Lisans (GY-GK)</option>
+                  <option value="KPSS Eğitim Bilimleri">KPSS Eğitim Bilimleri</option>
+                  <option value="KPSS A Grubu">KPSS A Grubu</option>
+                  <option value="KPSS Ön Lisans">KPSS Ön Lisans</option>
+                  <option value="KPSS Ortaöğretim">KPSS Ortaöğretim</option>
+                </optgroup>
+                <optgroup label="Diğer">
+                  <option value="AGS">AGS (Akademi Giriş Sınavı)</option>
+                  <option value="ALES">ALES</option>
+                  <option value="DGS">DGS</option>
+                </optgroup>
+              </select>
+            </div>
+            <div class="form-group" id="student-branch-group" style="display: none;">
+              <label for="student-branch">AGS Branşı (ÖABT)</label>
+              <select id="student-branch">
+                <option value="">Branş seçin</option>
+                <option value="Sınıf Öğretmenliği">Sınıf Öğretmenliği</option>
+                <option value="Okul Öncesi">Okul Öncesi Öğretmenliği</option>
+                <option value="Matematik (İlköğretim)">İlköğretim Matematik Öğretmenliği</option>
+                <option value="Matematik (Lise)">Matematik Öğretmenliği (Lise)</option>
+                <option value="Türk Dili ve Edebiyatı">Türk Dili ve Edebiyatı Öğretmenliği</option>
+                <option value="Türkçe">Türkçe Öğretmenliği</option>
+                <option value="Fen Bilimleri">Fen Bilimleri Öğretmenliği</option>
+                <option value="Sosyal Bilgiler">Sosyal Bilgiler Öğretmenliği</option>
+                <option value="İngilizce">İngilizce Öğretmenliği</option>
+                <option value="Din Kültürü ve Ahlak Bilgisi">Din Kültürü ve Ahlak Bilgisi Öğretmenliği</option>
+                <option value="Tarih">Tarih Öğretmenliği</option>
+                <option value="Coğrafya">Coğrafya Öğretmenliği</option>
+                <option value="Fizik">Fizik Öğretmenliği</option>
+                <option value="Kimya">Kimya Öğretmenliği</option>
+                <option value="Biyoloji">Biyoloji Öğretmenliği</option>
+                <option value="Rehberlik (PDR)">Rehberlik (PDR)</option>
+                <option value="Beden Eğitimi">Beden Eğitimi Öğretmenliği</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="student-target-score">Hedef Puan</label>
+              <input type="number" id="student-target-score" placeholder="80" min="0" max="500">
+            </div>
+            <div class="form-group">
+              <label for="student-exam-date">Sınav Tarihi</label>
+              <input type="date" id="student-exam-date">
+            </div>
+          </div>
+          <div class="form-grid mt-md">
+            <div class="form-group">
+              <label for="student-work-status">Çalışma / Okul Durumu</label>
+              <select id="student-work-status">
+                <option value="none">Çalışmıyor (Sadece Sınava Hazırlık)</option>
+                <option value="active-job">Çalışıyor (Tam Zamanlı)</option>
+                <option value="part-time">Çalışıyor / Okuyor (Yarı Zamanlı)</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="student-work-hours">Meşguliyet / Mesai Saatleri</label>
+              <input type="text" id="student-work-hours" placeholder="Örn: 09:00 - 18:00">
+            </div>
+            <div class="form-group">
+              <label for="student-daily-hours">Günlük Hedef Süre (Saat)</label>
+              <input type="number" id="student-daily-hours" placeholder="4" min="1" max="24">
+            </div>
+            <div class="form-group">
+              <label for="student-weekly-question-target">Haftalık Soru Hedefi</label>
+              <input type="number" id="student-weekly-question-target" placeholder="Örn: 500" min="0">
+            </div>
+             <div class="form-group">
+              <label for="student-coaching-status">Koçluk Durumu</label>
+              <select id="student-coaching-status">
+                <option value="active">🟢 Aktif</option>
+                <option value="lead">🟡 Ön Görüşmede</option>
+                <option value="passive">⚪ Pasif</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="student-password">Portal Giriş Şifresi</label>
+              <input type="password" id="student-password" placeholder="Varsayılan: 1234" value="1234">
+            </div>
+          </div>
+          <div class="form-group mt-md">
+            <label for="student-availability">Haftalık Rutin / Müsaitlik Detayları</label>
+            <textarea id="student-availability" placeholder="Örn: Hafta içi 09:00-18:00 işteyim. Akşam 19:30 - 23:30 arası çalışabilirim. Hafta sonu tüm gün boş."></textarea>
+          </div>
+          <div class="form-group mt-lg">
+            <label for="student-notes">Ek Notlar</label>
+            <textarea id="student-notes" placeholder="Öğrenci hakkında ek notlar..."></textarea>
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" id="student-modal-cancel">İptal</button>
+        <button class="btn btn-primary" id="student-modal-save">💾 Kaydet</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Week Modal -->
+  <div class="modal-overlay" id="week-modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2>Yeni Hafta Ekle</h2>
+        <button class="modal-close" id="week-modal-close">✕</button>
+      </div>
+      <div class="modal-body">
+        <form id="week-form">
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="week-number">Hafta Numarası</label>
+              <input type="number" id="week-number" placeholder="1" min="1" max="52" required>
+            </div>
+            <div class="form-group">
+              <label for="week-start-date">Başlangıç Tarihi</label>
+              <input type="date" id="week-start-date" required>
+            </div>
+            <div class="form-group">
+              <label for="week-end-date">Bitiş Tarihi</label>
+              <input type="date" id="week-end-date" required>
+            </div>
+          </div>
+          <div class="form-group mt-lg">
+            <label for="week-notes">Hafta Notları</label>
+            <textarea id="week-notes" placeholder="Bu hafta için genel notlar..."></textarea>
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" id="week-modal-cancel">İptal</button>
+        <button class="btn btn-primary" id="week-modal-save">💾 Kaydet</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Confirm Delete Modal -->
+  <div class="modal-overlay" id="confirm-modal">
+    <div class="modal-content" style="max-width: 420px;">
+      <div class="modal-header">
+        <h2>⚠️ Onay</h2>
+        <button class="modal-close" id="confirm-modal-close">✕</button>
+      </div>
+      <div class="modal-body">
+        <p id="confirm-message" style="font-size: var(--font-base); color: var(--text-secondary); line-height: 1.6;"></p>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" id="confirm-cancel">İptal</button>
+        <button class="btn btn-danger" id="confirm-ok">🗑️ Sil</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Video Topic Match Modal -->
+  <div class="modal-overlay" id="video-match-modal">
+    <div class="modal-content" style="max-width: 450px;">
+      <div class="modal-header">
+        <h2>🎥 Konu Eşleştirme</h2>
+        <button class="modal-close" onclick="closeModal('video-match-modal')">✕</button>
+      </div>
+      <div class="modal-body" style="display:flex; flex-direction:column; gap: var(--space-md);">
+        <p style="font-size: var(--font-sm); color: var(--text-secondary); line-height: 1.5;">
+          Aşağıdaki video için otomatik konu eşleşmesi yapılamadı. Lütfen bu videoyu eklemek istediğiniz konuyu seçin:
+        </p>
+        <div style="background: rgba(255,255,255,0.03); padding: var(--space-sm); border-radius: var(--radius-sm); border: 1px solid var(--border-color);">
+          <strong style="color: var(--text-accent); font-size: var(--font-sm);" id="video-match-title">Video Başlığı</strong>
+        </div>
+        <div style="display:flex; flex-direction:column; gap: 6px;">
+          <label style="font-size: var(--font-xs); font-weight: 600; color: var(--text-muted);">DERS KONUSU</label>
+          <select id="video-match-topic-select" style="width: 100%; padding: 10px; border-radius: var(--radius-sm); background: var(--bg-input); color: var(--text-primary); border: 1px solid var(--border-color);">
+            <!-- Populated dynamically -->
+          </select>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="closeModal('video-match-modal')">İptal</button>
+        <button class="btn btn-primary" id="video-match-save-btn">➕ Programa Ekle</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Video Player Modal -->
+  <div id="video-modal" class="modal-overlay">
+    <div class="modal-content" style="max-width: 800px; width:95%; padding:0; overflow:hidden; border:1px solid var(--text-accent);">
+      <div class="modal-header" style="padding: var(--space-md) var(--space-lg); background: var(--bg-secondary);">
+        <h3 id="video-modal-title" style="font-size: var(--font-md); font-weight:700;">🎥 Video Oynatıcı</h3>
+        <span class="modal-close" id="video-modal-close" style="cursor:pointer; font-size:1.5rem; font-weight:bold;">✕</span>
+      </div>
+      <div style="position:relative; padding-bottom:56.25%; height:0; overflow:hidden;">
+        <iframe id="video-modal-iframe" src="" style="position:absolute; top:0; left:0; width:100%; height:100%; border:none;" allowfullscreen></iframe>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js?v=1.0.8"></script>
+</body>
+</html>
